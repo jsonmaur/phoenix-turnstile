@@ -97,6 +97,22 @@ defmodule TurnstileTest do
       end
     end
 
+    test "should return successful status with keyword options" do
+      use_cassette "turnstile_success", custom: true do
+        assert Turnstile.verify(%{"cf-turnstile-response" => "foo"}, remote_ip: {127, 0, 0, 1}) ==
+                 {:ok, %{"success" => true}}
+      end
+    end
+
+    test "should return successful status with idempotency_key" do
+      use_cassette "turnstile_success", custom: true do
+        assert Turnstile.verify(%{"cf-turnstile-response" => "foo"},
+                 remote_ip: {127, 0, 0, 1},
+                 idempotency_key: "54a814b1-5aed-4f5b-9b41-349ff415a73d"
+               ) == {:ok, %{"success" => true}}
+      end
+    end
+
     test "should return unsuccessful status" do
       use_cassette "turnstile_failure", custom: true do
         assert Turnstile.verify(%{"cf-turnstile-response" => "foo"}) == {:error, %{"success" => false}}
