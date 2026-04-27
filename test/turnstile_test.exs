@@ -132,6 +132,20 @@ defmodule TurnstileTest do
       end
     end
 
+    test "should return missing-input-response error when params have no cf-turnstile-response" do
+      # Form submissions without a Turnstile token (bots, blocked scripts,
+      # form posted before the widget loaded) used to crash with
+      # FunctionClauseError. Mirror Cloudflare's own missing-input-response
+      # shape so callers can handle it identically to a real failure.
+      assert Turnstile.verify(%{"contact" => %{"name" => "spam"}}, secret_key: "some_secret_key") ==
+               {:error, %{"success" => false, "error-codes" => ["missing-input-response"]}}
+    end
+
+    test "should return missing-input-response error for non-map params" do
+      assert Turnstile.verify(nil) ==
+               {:error, %{"success" => false, "error-codes" => ["missing-input-response"]}}
+    end
+
     @tag :external
     test "should return a successful response" do
       assert {:ok, res} = Turnstile.verify(%{"cf-turnstile-response" => "abc123"})

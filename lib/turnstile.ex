@@ -168,6 +168,10 @@ defmodule Turnstile do
     end
   end
 
+  defp do_verify(_params, _opts) do
+    {:error, %{"success" => false, "error-codes" => ["missing-input-response"]}}
+  end
+
   defp encode_body!(response, remoteip, secret_key) when is_tuple(remoteip) do
     remoteip = remoteip |> :inet_parse.ntoa() |> to_string()
     encode_body!(response, remoteip, secret_key)
